@@ -1,6 +1,7 @@
 // src/middleware.ts
 import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
 
 const { auth } = NextAuth(authConfig);
@@ -12,17 +13,8 @@ function isPublicApi(pathname: string, method: string) {
   return pathname === "/api/maintenance" || pathname === "/api/processes";
 }
 
-export default auth(async function middleware(req) {
+const pageMiddleware = auth(async function (req) {
   const { pathname } = req.nextUrl;
-
-  // API: mặc định phải đăng nhập. Từng handler vẫn tự kiểm tra lại bằng requireLogin()/auth().
-  if (pathname.startsWith("/api/")) {
-    if (req.auth?.user || isPublicApi(pathname, req.method)) return;
-    return NextResponse.json(
-      { error: "Bạn chưa đăng nhập hoặc phiên đã hết hạn" },
-      { status: 401 },
-    );
-  }
 
   // Bỏ qua chính trang maintenance và API check để tránh redirect loop
   if (!pathname.startsWith("/maintenance") && !pathname.startsWith("/api/maintenance")) {
@@ -45,6 +37,26 @@ export default auth(async function middleware(req) {
     return NextResponse.redirect(new URL("/login", req.nextUrl.origin));
   }
 });
+
+// API: mặc định phải đăng nhập. Từng handler vẫn tự kiểm tra lại bằng requireLogin()/auth().
+// Chỉ đọc phiên, KHÔNG đi qua auth() ở đây: auth() ghi lại cookie phiên vào mọi phản hồi,
+// tài khoản có nhiều quyền thì cookie lớn, header vượt giới hạn của nginx và bị lỗi 502.
+async function apiMiddleware(req: NextRequest) {
+  if (isPublicApi(req.nextUrl.pathname, req.method)) return NextResponse.next();
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+  for (const secureCookie of [true, false]) {
+    if (await getToken({ req, secret, secureCookie })) return NextResponse.next();
+  }
+  return NextResponse.json(
+    { error: "Bạn chưa đăng nhập hoặc phiên đã hết hạn" },
+    { status: 401 },
+  );
+}
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (req.nextUrl.pathname.startsWith("/api/")) return apiMiddleware(req);
+  return (pageMiddleware as unknown as (r: NextRequest, e: NextFetchEvent) => Response | Promise<Response>)(req, event);
+}
 
 export const config = {
   // Chặn tất cả, trừ các file tĩnh. API khớp riêng để đường có đuôi .png... cũng không lọt.
