@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -10,6 +11,9 @@ function getPreviousYearMonth(yearMonth: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { factoryId, yearMonth } = body as {

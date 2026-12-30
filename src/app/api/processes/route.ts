@@ -5,6 +5,16 @@ import { auth } from "@/auth";
 // --- HÀM LẤY DANH SÁCH CÔNG ĐOẠN ---
 export async function GET() {
   try {
+    // Form đăng ký ở /login cần danh sách này khi chưa đăng nhập: chỉ trả id và tên.
+    const session = await auth();
+    if (!session?.user) {
+      const publicList = await prisma.process.findMany({
+        select: { id: true, name: true },
+        orderBy: { id: "asc" },
+      });
+      return NextResponse.json(publicList);
+    }
+
     // Kỹ thuật Eager Loading: Lấy kèm dữ liệu bảng cha (Factory)
     const processes = await prisma.process.findMany({
       include: {

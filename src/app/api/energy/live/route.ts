@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import ModbusRTU from "modbus-serial";
@@ -20,6 +21,9 @@ function parseSelecFloat(buffer: Buffer, offset = 0) {
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(req.url);
   const meterId = searchParams.get("meterId");
 

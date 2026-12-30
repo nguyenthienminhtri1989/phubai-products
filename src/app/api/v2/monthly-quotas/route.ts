@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { runAllocationFromProduction } from "@/lib/allocation-engine-v2";
@@ -6,6 +7,9 @@ import { runAllocationFromProduction } from "@/lib/allocation-engine-v2";
 // GET /api/v2/monthly-quotas?factoryId=1&yearMonth=2026-05&itemId=3
 // Lấy danh sách quota cho factory+tháng, optional filter theo itemId
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const factoryId = Number(req.nextUrl.searchParams.get("factoryId"));
   const yearMonth = req.nextUrl.searchParams.get("yearMonth") ?? "";
   const itemIdParam = req.nextUrl.searchParams.get("itemId");
@@ -161,6 +165,9 @@ export async function GET(req: NextRequest) {
 // POST /api/v2/monthly-quotas
 // Upsert quota cho 1 tháng
 export async function POST(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { factoryId, processId, yearMonth, quotas } = body as {

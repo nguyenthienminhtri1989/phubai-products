@@ -1,10 +1,14 @@
 // === FILE: src/app/api/production/lines/suggest/route.ts ===
 // API goi y line tu dong dua tren mat hang dang chay
 
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const itemId = searchParams.get("itemId");

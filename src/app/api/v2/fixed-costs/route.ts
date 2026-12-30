@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { FixedCostType } from "@prisma/client";
@@ -7,6 +8,9 @@ import { FIXED_COST_LABELS } from "@/lib/kdsx/calculator-v2";
 const COST_TYPE_ORDER = Object.keys(FIXED_COST_LABELS);
 
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const factoryId = Number(req.nextUrl.searchParams.get("factoryId"));
   const yearMonth = req.nextUrl.searchParams.get("yearMonth") ?? "";
 
@@ -51,6 +55,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { factoryId, yearMonth, costs } = body as {

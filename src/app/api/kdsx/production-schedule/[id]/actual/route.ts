@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -9,6 +10,9 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { id } = await params;
 
   // Parse optional processIds query param

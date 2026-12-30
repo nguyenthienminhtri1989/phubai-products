@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -6,6 +7,9 @@ const parseNum = (val: any) =>
   val !== undefined && val !== null && val !== "" ? Number(val) : null;
 
 export async function POST(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { recordDate, meterId, isReset, consTotal, costTotal, ...values } =

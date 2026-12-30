@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -10,6 +11,9 @@ async function requireAdmin() {
 
 // GET: Lấy danh sách tất cả trang (cho UI admin phân quyền)
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const session = await requireAdmin();
     if (!session) {
@@ -29,6 +33,9 @@ export async function GET() {
 
 // POST: Tạo trang mới (hoặc upsert theo pageKey)
 export async function POST(req: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const session = await requireAdmin();
     if (!session) {
@@ -66,6 +73,9 @@ export async function POST(req: Request) {
 
 // PUT: Cập nhật trang theo id
 export async function PUT(req: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const session = await requireAdmin();
     if (!session) {
@@ -96,6 +106,9 @@ export async function PUT(req: Request) {
 
 // DELETE: Xoá trang theo id
 export async function DELETE(req: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const session = await requireAdmin();
     if (!session) {

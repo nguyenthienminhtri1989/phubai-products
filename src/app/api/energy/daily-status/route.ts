@@ -1,7 +1,11 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const substationId = searchParams.get("substationId");
   const dateStr = searchParams.get("date"); // Ví dụ: "2026-03-29"

@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -45,6 +46,9 @@ function addSummaries(a: PnLSummary, b: PnLSummary): PnLSummary {
 }
 
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const yearMonth = req.nextUrl.searchParams.get("yearMonth") ?? "";
 
   if (!yearMonth) {

@@ -1,8 +1,12 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
 // 1. GET: Lấy danh sách hạng mục
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const tasks = await prisma.maintenanceTask.findMany({
       include: {
@@ -34,6 +38,9 @@ export async function GET() {
 
 // 2. POST: Thêm mới hạng mục
 export async function POST(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const {

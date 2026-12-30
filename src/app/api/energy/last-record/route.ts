@@ -1,7 +1,11 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const meterId = searchParams.get("meterId");
   const dateStr = searchParams.get("date");

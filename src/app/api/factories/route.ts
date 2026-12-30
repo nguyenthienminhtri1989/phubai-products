@@ -1,11 +1,15 @@
 // src/app/api/factories/route.ts
 
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
 // 1. HÀM GET: TRẢ VỀ DANH SÁCH NHÀ MÁY
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const factories = await prisma.factory.findMany({
       orderBy: { id: "asc" },

@@ -1,9 +1,13 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
 // GET: Lấy danh sách tất cả loại điện năng (mọi user)
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const items = await prisma.energyTypeCategory.findMany({
       orderBy: { code: "asc" },

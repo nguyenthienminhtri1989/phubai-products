@@ -228,6 +228,8 @@ src/app/api/kdsx/production-schedule/[id]/plan-pnl/route.ts [MỚI] — PLAN all
 
 ## File quan trọng trong project
 
+- `src/lib/require-login.ts`: chặn API khi chưa đăng nhập, gọi ở đầu mọi handler (2026-12-30).
+
 ```
 src/lib/kdsx/calculator.ts         — calculateLineItem(), refreshSummarySnapshot()
 src/lib/kdsx/calculator-v2.ts      — calculateRevenuePnL() — dùng cho SPEC A/C P&L tab

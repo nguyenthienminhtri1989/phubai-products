@@ -1,8 +1,12 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const factoryId = searchParams.get("factoryId");
   const processId = searchParams.get("processId");
@@ -47,6 +51,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   // ... (Code check quyền Admin tương tự các file khác) ...
   try {
     const body = await req.json();

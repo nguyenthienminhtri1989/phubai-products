@@ -1,7 +1,11 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { taskId, performedBy, notes, cost } = body;

@@ -1,8 +1,12 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const data = await prisma.powerMeter.findMany({
       include: { factory: true, substation: true, meterGroup: true },

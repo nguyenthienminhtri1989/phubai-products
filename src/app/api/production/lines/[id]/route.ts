@@ -1,6 +1,7 @@
 // === FILE: src/app/api/production/lines/[id]/route.ts ===
 // PHIEN BAN CAP NHAT: Them chuc nang sua line (cap nhat lien ket)
 
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -10,6 +11,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
 

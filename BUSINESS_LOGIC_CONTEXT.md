@@ -4470,3 +4470,40 @@ src/app/api/production/winding-report/route.ts                — File mới, PO
 
 - Không có pie chart/trend line (giữ MVP theo yêu cầu spec).
 - Group/aggregate thực hiện trên Node.js, chưa dùng `groupBy` ở DB — đủ cho volume hiện tại.
+
+---
+
+## BẢO MẬT — API bắt buộc đăng nhập
+
+**Status:** ✅ Completed 2026-12-30
+
+### What was built
+
+Trước đây middleware bỏ qua `/api` và nhiều route không tự kiểm tra nên người ngoài đọc, sửa được dữ liệu. Nay mọi API trả 401 khi chưa đăng nhập, chặn ở cả middleware lẫn từng handler. Nâng Next 16.5.3 và next-auth beta.32 để vá lỗi bảo mật.
+
+### Files created/modified
+
+```
+src/lib/require-login.ts           — requireLogin(): trả 401 nếu chưa đăng nhập
+src/middleware.ts                  — đi qua cả /api, mặc định đóng; trang chưa đăng nhập chuyển về /login
+src/app/api/**/route.ts            — thêm requireLogin() vào các handler còn thiếu
+next.config.ts                     — proxyClientMaxBodySize 50mb để import Excel không bị cắt
+tests/test-api-require-login.sh    — kiểm mọi API trả 401 khi không có cookie
+```
+
+### Key business logic implemented
+
+- API mở khi chưa đăng nhập chỉ gồm `/api/auth/*`, `GET /api/maintenance`, `GET /api/processes` (chỉ trả id và tên cho form đăng ký).
+
+### API endpoints
+
+Không thêm đường mới.
+
+### Known limitations / not yet implemented
+
+- Các handler vừa thêm chỉ kiểm tra đăng nhập, chưa kiểm vai trò: tài khoản VIEWER vẫn gọi thẳng API ghi được.
+- Chưa giới hạn số lần đăng nhập sai. `nodemailer` và `xlsx` còn cảnh báo bảo mật.
+
+### Data notes
+
+- Không đổi schema, không đổi dữ liệu.

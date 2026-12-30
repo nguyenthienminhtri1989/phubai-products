@@ -83,7 +83,7 @@ Sau đó đọc `BUSINESS_LOGIC_CONTEXT.md` để hiểu nghiệp vụ chi tiế
 
 ## 3. Conventions code
 
-- **Auth:** dùng `auth()` từ NextAuth ở đầu mọi API route
+- **Auth:** dùng `auth()` từ NextAuth ở đầu mọi API route, kể cả GET; chỉ cần đăng nhập thì gọi `requireLogin()` từ `@/lib/require-login`. Sửa API xong chạy `bash tests/test-api-require-login.sh`
 - **Error response:** `NextResponse.json({ error: '...' }, { status: 4xx })`
 - **Prisma:** import từ `@/lib/prisma`
 - **Số tiền:** lưu VNĐ (Float), hiển thị format `tỷ đồng` với 3 chữ số thập phân

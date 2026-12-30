@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -75,6 +76,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string; segmentId: string }> }
 ) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { id: idStr, segmentId: segmentIdStr } = await params;
   const scheduleId = parseInt(idStr);
   const segmentId = parseInt(segmentIdStr);
@@ -169,6 +173,9 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string; segmentId: string }> }
 ) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { id: idStr, segmentId: segmentIdStr } = await params;
   const scheduleId = parseInt(idStr);
   const segmentId = parseInt(segmentIdStr);

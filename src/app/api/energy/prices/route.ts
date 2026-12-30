@@ -1,9 +1,13 @@
+import { requireLogin } from "@/lib/require-login";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 // Lấy danh sách giá điện (Tự động khởi tạo nếu chưa có)
 export async function GET() {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     let prices = await prisma.electricityPrice.findMany({
       orderBy: { id: "asc" },

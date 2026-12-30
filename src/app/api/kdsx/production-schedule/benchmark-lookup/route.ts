@@ -1,8 +1,12 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // GET /api/kdsx/production-schedule/benchmark-lookup?machineId=&itemId=&yearMonth=&factoryId=
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(req.url);
   const machineId = parseInt(searchParams.get("machineId") ?? "0");
   const itemId = parseInt(searchParams.get("itemId") ?? "0");

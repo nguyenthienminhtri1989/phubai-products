@@ -1,9 +1,13 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // POST /api/v2/monthly-quotas/copy-from-previous
 // Copy quota từ tháng nguồn sang tháng mới (chỉ HĐ còn active)
 export async function POST(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { factoryId, yearMonth, sourceYearMonth } = body as {

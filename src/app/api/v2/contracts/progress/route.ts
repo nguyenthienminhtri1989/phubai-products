@@ -1,8 +1,12 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { runAllocationFromProduction } from "@/lib/allocation-engine-v2";
 
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const factoryId = Number(req.nextUrl.searchParams.get("factoryId"));
   const yearMonth = req.nextUrl.searchParams.get("yearMonth") ?? "";
 

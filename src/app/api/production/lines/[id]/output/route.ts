@@ -1,6 +1,7 @@
 // GET /api/production/lines/[id]/output
 // Tra ve tong san luong tung may trong line, tinh tu startDate den hom nay (hoac endDate)
 
+import { requireLogin } from "@/lib/require-login";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -8,6 +9,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const lineId = parseInt(id);

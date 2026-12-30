@@ -1,3 +1,4 @@
+import { requireLogin } from "@/lib/require-login";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -8,6 +9,9 @@ function isValidYearMonth(ym: string): boolean {
 
 // GET /api/kdsx/production-schedule?factoryId=&yearMonth=
 export async function GET(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(req.url);
   const factoryId = searchParams.get("factoryId");
   const yearMonth = searchParams.get("yearMonth");
@@ -57,6 +61,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/kdsx/production-schedule
 export async function POST(req: NextRequest) {
+  const denied = await requireLogin();
+  if (denied) return denied;
+
   const body = await req.json();
   const { factoryId, processId, yearMonth, name = "", note } = body;
 
