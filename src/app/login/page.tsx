@@ -35,7 +35,13 @@ export default function LoginPage() {
     setLoading(false);
 
     if (res?.error) {
-      message.error(res.error);
+      message.error(
+        res.code === "TOO_MANY"
+          ? "Sai quá nhiều lần. Vui lòng chờ 15 phút rồi thử lại."
+          : res.code === "INACTIVE"
+            ? "Tài khoản chưa được kích hoạt. Vui lòng báo Quản trị viên."
+            : "Sai tên đăng nhập hoặc mật khẩu.",
+      );
     } else {
       message.success("Đăng nhập thành công!");
       router.push("/");

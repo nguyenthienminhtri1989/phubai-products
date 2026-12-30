@@ -4502,8 +4502,42 @@ Không thêm đường mới.
 ### Known limitations / not yet implemented
 
 - Các handler vừa thêm chỉ kiểm tra đăng nhập, chưa kiểm vai trò: tài khoản VIEWER vẫn gọi thẳng API ghi được.
-- Chưa giới hạn số lần đăng nhập sai. `nodemailer` và `xlsx` còn cảnh báo bảo mật.
+- `nodemailer` và `xlsx` còn cảnh báo bảo mật.
 
 ### Data notes
 
 - Không đổi schema, không đổi dữ liệu.
+
+---
+
+## BẢO MẬT — Khóa tạm khi đăng nhập sai
+
+**Status:** ✅ Completed 2026-12-30
+
+### What was built
+
+Sai mật khẩu 10 lần thì phải chờ 15 phút. Trang đăng nhập báo lỗi bằng tiếng Việt thay cho mã lỗi.
+
+### Files created/modified
+
+```
+src/lib/login-limit.ts        — đếm số lần sai trong bộ nhớ
+src/auth.ts                   — kiểm trước khi so mật khẩu, mã TOO_MANY và INACTIVE
+src/app/login/page.tsx        — thông báo tiếng Việt
+```
+
+### Key business logic implemented
+
+- Đếm theo địa chỉ mạng (header `x-real-ip` do nginx đặt) cùng tên đăng nhập; trần 100 lần cho mỗi tên đăng nhập.
+
+### API endpoints
+
+Không thêm đường mới.
+
+### Known limitations / not yet implemented
+
+- Khởi động lại app là đếm lại. Đăng ký tài khoản chưa giới hạn số lần.
+
+### Data notes
+
+- Không đổi schema.

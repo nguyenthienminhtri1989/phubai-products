@@ -228,6 +228,7 @@ src/app/api/kdsx/production-schedule/[id]/plan-pnl/route.ts [MỚI] — PLAN all
 
 ## File quan trọng trong project
 
+- `src/lib/login-limit.ts`: khóa tạm khi đăng nhập sai nhiều lần (2026-12-30).
 - `src/lib/require-login.ts`: chặn API khi chưa đăng nhập, gọi ở đầu mọi handler (2026-12-30).
 
 ```
