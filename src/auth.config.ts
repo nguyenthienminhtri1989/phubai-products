@@ -6,6 +6,11 @@ export const authConfig = {
     signIn: "/login", // Dẫn về trang đăng nhập của bạn
   },
   callbacks: {
+    // Middleware ghi lại cookie phiên: bỏ danh sách quyền mà phiên cũ còn mang, kẻo header vượt 4 KB.
+    jwt({ token }) {
+      delete token.pagePermissions;
+      return token;
+    },
     // authorized() chạy trong Middleware (Edge runtime) — chỉ kiểm tra login/logout
     // KHÔNG đặt jwt/session ở đây vì auth.config.ts không có Prisma (Edge-safe)
     authorized({ auth, request: { nextUrl } }) {
