@@ -14,6 +14,27 @@ class InactiveAccountError extends CredentialsSignin {
   code = "INACTIVE";
 }
 
+// Quyền theo trang đọc từ DB mỗi lần lấy phiên, KHÔNG cất trong cookie: tài khoản được cấp
+// nhiều trang có cookie vượt 4 KB, nginx từ chối phản hồi. Admin đổi quyền cũng có hiệu lực ngay.
+async function loadPagePermissions(userId: unknown) {
+  const id = parseInt(String(userId));
+  if (isNaN(id)) return [];
+  try {
+    const rows = await prisma.pagePermission.findMany({
+      where: { userId: id },
+      include: { page: { select: { pageKey: true } } },
+    });
+    return rows.map((pp) => ({
+      pageKey: pp.page.pageKey,
+      canView: pp.canView,
+      canEdit: pp.canEdit,
+    }));
+  } catch (error) {
+    console.error("Không đọc được quyền trang:", error);
+    return [];
+  }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -25,15 +46,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const password = String(credentials.password);
         if (!takeLoginAttempt(request, username)) throw new TooManyAttemptsError();
 
-        // Tìm user trong DB — include pagePermissions với pageKey
+        // Tìm user trong DB
         const user = await prisma.user.findUnique({
           where: { username },
           include: {
             userProcesses: true,
             userFactories: true, // Load danh sách nhà máy (nhiều)
-            pagePermissions: {
-              include: { page: { select: { pageKey: true } } },
-            },
           },
         });
 
@@ -47,13 +65,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Kiểm tra kích hoạt
         if (!user.isActive) throw new InactiveAccountError();
 
-        // Flatten pagePermissions cho session
-        const pagePerms = user.pagePermissions.map((pp) => ({
-          pageKey: pp.page.pageKey,
-          canView: pp.canView,
-          canEdit: pp.canEdit,
-        }));
-
         // Trả về user đầy đủ thông tin
         return {
           id: user.id.toString(),
@@ -64,7 +75,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           factoryIds: user.userFactories.map((uf) => uf.factoryId), // Nhiều nhà máy
           processIds: user.userProcesses.map((up) => up.processId),
           fullName: user.fullName,
-          pagePermissions: pagePerms,
         } as any;
       },
     }),
@@ -81,28 +91,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.factoryIds = (user as any).factoryIds; // Nhiều nhà máy
         token.processIds = (user as any).processIds;
         token.fullName = (user as any).fullName;
-        token.pagePermissions = (user as any).pagePermissions;
         return token;
       }
 
-      // Các lần sau (token tái sử dụng) — refresh pagePermissions từ DB
-      // để phản ánh ngay khi admin thay đổi quyền mà không cần logout/login
-      if (token.id) {
-        try {
-          const userId = parseInt(token.id as string);
-          const dbPerms = await prisma.pagePermission.findMany({
-            where: { userId },
-            include: { page: { select: { pageKey: true } } },
-          });
-          token.pagePermissions = dbPerms.map((pp) => ({
-            pageKey: pp.page.pageKey,
-            canView: pp.canView,
-            canEdit: pp.canEdit,
-          }));
-        } catch {
-          // Nếu DB lỗi, giữ nguyên pagePermissions cũ trong token
-        }
-      }
+      // Phiên cũ còn mang danh sách quyền trong cookie: bỏ đi cho nhẹ.
+      delete token.pagePermissions;
 
       return token;
     },
@@ -116,7 +109,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         (session.user as any).factoryIds = token.factoryIds; // Nhiều nhà máy
         (session.user as any).processIds = token.processIds;
         (session.user as any).fullName = token.fullName;
-        (session.user as any).pagePermissions = token.pagePermissions;
+        (session.user as any).pagePermissions = await loadPagePermissions(token.id);
         // Backward compatibility — AdminLayout dùng session.user.role
         (session.user as any).role = token.userRole;
         (session.user as any).accessLevel = "MANAGER";

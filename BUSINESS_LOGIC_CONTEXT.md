@@ -4494,6 +4494,7 @@ tests/test-api-require-login.sh    — kiểm mọi API trả 401 khi không có
 ### Key business logic implemented
 
 - Middleware KHÔNG được gọi `auth()` cho `/api`: nó ghi lại cookie phiên vào mọi phản hồi, tài khoản được cấp nhiều trang có header quá lớn, nginx trả 502 và trang nhập liệu coi như chưa đăng nhập (đã gặp 30/12). Dùng `getToken()`.
+- `pagePermissions` đọc từ DB mỗi lần lấy phiên (`src/auth.ts`), KHÔNG cất trong cookie. Đừng thêm dữ liệu có thể dài vào token.
 - API mở khi chưa đăng nhập chỉ gồm `/api/auth/*`, `GET /api/maintenance`, `GET /api/processes` (chỉ trả id và tên cho form đăng ký).
 
 ### API endpoints
